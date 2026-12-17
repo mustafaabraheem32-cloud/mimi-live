@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميمي لايف | لوحة التحكم الشاملة</title>
+  <style>
+    :root {
+      --bg-dark: #0d0f17;
+      --card-bg: #161926;
+      --card-soft: #1d2233;
+      --border: #282e45;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --gold: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      padding: 18px 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand {
+      font-size: 23px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      background: rgba(124, 58, 237, 0.22);
+      color: #c4b5fd;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    .card h2, .card h3 {
+      margin-top: 0;
+      font-size: 17px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+    .balance {
+      font-size: 30px;
+      font-weight: bold;
+      color: var(--gold);
+      margin: 8px 0 12px;
+      direction: ltr;
+      text-align: right;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--info);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-full { width: 100%; margin-top: 14px; padding: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-warn:hover { background: #b45309; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .status.ok { display: block; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .status.err { display: block; background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .toolbar input, .toolbar select {
+      width: auto;
+      min-width: 200px;
+    }
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-dark);
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .item-row.banned {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.06);
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      background: var(--card-soft);
+      color: #e2e8f0;
+    }
+    .tag-admin { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
+    .tag-agency { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .tag-vip { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .tag-ban { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .tokens-text {
+      color: var(--gold);
+      font-weight: bold;
+      direction: ltr;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span>🎙️ ميمي لايف</span>
+        <span class="badge">لوحة التحكم الشاملة</span>
+      </div>
+      <div id="conn-status" style="font-size: 13px; color: #94a3b8;">جاري الاتصال بقاعدة البيانات...</div>
+    </header>
+
+    <!-- الصف العلوي: الرصيد + تحويل/إهداء + إنشاء وكالة -->
+    <div class="top-grid">
+      <!-- رصيد المدير وإحصائيات سريعة -->
+      <div class="card">
+        <h2>رصيد المدير العام (admin_01)</h2>
+        <div class="balance" id="admin-tokens">---</div>
+        <div style="font-size: 13px; color: var(--text-muted);">
+          الوحدة: توكنز | تحديث لحظي عبر Firestore
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-users">0</div>
+            <div class="stat-label">المستخدمون</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-agencies">0</div>
+            <div class="stat-label">الوكالات</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-banned" style="color: var(--danger);">0</div>
+            <div class="stat-label">المحظورون</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تحويل أو إهداء توكنز لمستخدم -->
+      <div class="card">
+        <h2>تحويل / إهداء توكنز لمستخدم</h2>
+        <label for="target-id">معرّف المستخدم (مثال: user_01)</label>
+        <input type="text" id="target-id" placeholder="اكتب معرّف المستخدم" />
+
+        <label for="tx-type">نوع العملية</label>
+        <select id="tx-type">
+          <option value="transfer">تحويل / بيع توكنز</option>
+          <option value="gift">هدية من الإدارة</option>
+        </select>
+
+        <label for="amount">عدد التوكنز</label>
+        <input type="number" id="amount" placeholder="مثال: 100000" min="1" />
+
+        <button class="btn btn-full" id="send-btn">تنفيذ العملية الآن</button>
+        <div id="tx-msg" class="status"></div>
+      </div>
+
+      <!-- إنشاء وكالة جديدة -->
+      <div class="card">
+        <h2>إنشاء وكالة جديدة (Agency)</h2>
+        <label for="agency-id">معرّف الوكالة (مثال: agency_01)</label>
+        <input type="text" id="agency-id" placeholder="اكتب معرّف الوكالة" />
+
+        <label for="agency-name">اسم الوكالة</label>
+        <input type="text" id="agency-name" placeholder="مثال: وكالة النجوم" />
+
+        <label for="agency-owner">معرّف مدير الوكالة (مستخدم)</label>
+        <input type="text" id="agency-owner" placeholder="مثال: user_01" />
+
+        <label for="agency-tokens">رصيد افتتاحي للوكالة (يُخصم من المدير)</label>
+        <input type="number" id="agency-tokens" placeholder="مثال: 500000" min="0" value="0" />
+
+        <button class="btn btn-full btn-success" id="create-agency-btn">إنشاء الوكالة</button>
+        <div id="agency-msg" class="status"></div>
+      </div>
+    </div>
+
+    <!-- قسم الوكالات -->
+    <div class="card" style="margin-bottom: 20px;">
+      <h3>الوكالات المسجلة</h3>
+      <div id="agencies-list" class="list-box">
+        <div style="color: var(--text-muted); font-size: 13px;">جاري تحميل الوكالات...</div>
+      </div>
+    </div>
+
+    <!-- قسم إدارة المستخدمين -->
+    <div class="card">
+      <div class="toolbar">
+        <h3 style="margin: 0;">إدارة المستخدمين (حظر، ترقية، إهداء)</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <input type="text" id="search-user" placeholder="بحث بالمعرّف أو الاسم..." />
+          <select id="filter-role">
+            <option value="all">كل الرتب</option>
+            <option value="admin">admin</option>
+            <option value="agency">agency</option>
+            <option value="vip">vip</option>
+            <option value="user">user</option>
+          </select>
+        </div>
+      </div>
+      <div id="users-list" class="list-box">
+        <div style="color: var(--text-muted); font-size: 13px;">جاري تحميل المستخدمين...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      collection,
+      onSnapshot,
+      runTransaction,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDNVVcNChgoa51BHsDSL-rxpKIqcN7H3QY",
+      authDomain: "mimi-live-c870c.firebaseapp.com",
+      projectId: "mimi-live-c870c",
+      storageBucket: "mimi-live-c870c.firebasestorage.app",
+      messagingSenderId: "714429410521",
+      appId: "1:714429410521:web:0e845cbdbb6e07a7c822c8",
+      measurementId: "G-FCKPRR8Z1L"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const adminTokensEl = document.getElementById("admin-tokens");
+    const connStatusEl = document.getElementById("conn-status");
+    const usersListEl = document.getElementById("users-list");
+    const agenciesListEl = document.getElementById("agencies-list");
+    const searchInput = document.getElementById("search-user");
+    const filterRoleSelect = document.getElementById("filter-role");
+
+    let allUsers = [];
+
+    function showBox(el, text, isOk = true) {
+      el.textContent = text;
+      el.className = "status " + (isOk ? "ok" : "err");
+    }
+
+    function roleBadge(role) {
+      const r = role || "user";
+      if (r === "admin") return `<span class="tag tag-admin">admin</span>`;
+      if (r === "agency") return `<span class="tag tag-agency">agency</span>`;
+      if (r === "vip") return `<span class="tag tag-vip">vip</span>`;
+      return `<span class="tag">${r}</span>`;
+    }
+
+    function renderUsers() {
+      const q = searchInput.value.trim().toLowerCase();
+      const roleFilter = filterRoleSelect.value;
+
+      const filtered = allUsers.filter((u) => {
+        const matchRole = roleFilter === "all" || (u.role || "user") === roleFilter;
+        const matchQuery =
+          !q ||
+          u.id.toLowerCase().includes(q) ||
+          String(u.name || "").toLowerCase().includes(q);
+        return matchRole && matchQuery;
+      });
+
+      document.getElementById("stat-users").textContent = allUsers.length;
+      document.getElementById("stat-banned").textContent = allUsers.filter((u) => u.isBanned === true).length;
+
+      if (filtered.length === 0) {
+        usersListEl.innerHTML = `<div style="color: var(--text-muted); font-size: 13px;">لا يوجد مستخدمون مطابقون للبحث.</div>`;
+        return;
+      }
+
+      usersListEl.innerHTML = "";
+      filtered.forEach((u) => {
+        const isAdmin = u.id === "admin_01";
+        const isBanned = u.isBanned === true;
+        const tokens = Number(u.tokens || 0);
+
+        const row = document.createElement("div");
+        row.className = "item-row" + (isBanned ? " banned" : "");
+
+        row.innerHTML = `
+          <div>
+            <div>
+              <strong>${u.id}</strong>
+              ${u.name ? `<span style="color:#cbd5e1; margin-right:6px;">— ${u.name}</span>` : ""}
+            </div>
+            <div class="meta">
+              ${roleBadge(u.role)}
+              ${isBanned ? `<span class="tag tag-ban">محظور</span>` : `<span class="tag" style="color:#6ee7b7;">نشط</span>`}
+              <span class="tokens-text">${tokens.toLocaleString("en-US")} توكنز</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            ${!isAdmin ? `
+              <button class="btn btn-sm btn-success" data-action="gift" data-id="${u.id}">+10,000 هدية</button>
+              <select class="role-select" data-id="${u.id}" style="width:auto; padding:6px 8px; font-size:12px;">
+                <option value="user" ${(u.role || "user") === "user" ? "selected" : ""}>رتبة: user</option>
+                <option value="vip" ${u.role === "vip" ? "selected" : ""}>رتبة: vip</option>
+                <option value="agency" ${u.role === "agency" ? "selected" : ""}>رتبة: agency</option>
+                <option value="admin" ${u.role === "admin" ? "selected" : ""}>رتبة: admin</option>
+              </select>
+              <button class="btn btn-sm ${isBanned ? "btn-warn" : "btn-danger"}" data-action="ban" data-id="${u.id}" data-banned="${isBanned}">
+                ${isBanned ? "فك الحظر" : "حظر"}
+              </button>
+            ` : `<span style="font-size:12px; color:var(--text-muted);">حساب المدير الرئيسي</span>`}
+          </div>
+        `;
+        usersListEl.appendChild(row);
+      });
+    }
+
+    // الاستماع للمستخدمين لحظياً
+    onSnapshot(collection(db, "users"), (snapshot) => {
+      connStatusEl.textContent = "🟢 متصل بـ Firestore";
+      connStatusEl.style.color = "#10b981";
+
+      allUsers = [];
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (docSnap.id === "admin_01") {
+          adminTokensEl.textContent = Number(data.tokens || 0).toLocaleString("en-US");
+        }
+        allUsers.push({ id: docSnap.id, ...data });
+      });
+
+      renderUsers();
+    }, (error) => {
+      connStatusEl.textContent = "🔴 خطأ في الاتصال: " + error.message;
+      connStatusEl.style.color = "#ef4444";
+    });
+
+    // الاستماع للوكالات لحظياً
+    onSnapshot(collection(db, "agencies"), (snapshot) => {
+      document.getElementById("stat-agencies").textContent = snapshot.size;
+      if (snapshot.empty) {
+        agenciesListEl.innerHTML = `<div style="color: var(--text-muted); font-size: 13px;">لم يتم إنشاء وكالات بعد.</div>`;
+        return;
+      }
+      agenciesListEl.innerHTML = "";
+      snapshot.forEach((docSnap) => {
+        const ag = docSnap.data();
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div>
+            <div><strong>${ag.name || docSnap.id}</strong> <span style="color:var(--text-muted); font-size:12px;">(${docSnap.id})</span></div>
+            <div class="meta">
+              <span class="tag tag-agency">وكالة</span>
+              <span>مدير الوكالة: <strong>${ag.ownerId || "غير محدد"}</strong></span>
+            </div>
+          </div>
+          <div class="tokens-text">${Number(ag.tokens || 0).toLocaleString("en-US")} توكنز</div>
+        `;
+        agenciesListEl.appendChild(row);
+      });
+    });
+
+    searchInput.addEventListener("input", renderUsers);
+    filterRoleSelect.addEventListener("change", renderUsers);
+
+    // تنفيذ تحويل أو إهداء من النموذج العلوي
+    const sendBtn = document.getElementById("send-btn");
+    const txMsg = document.getElementById("tx-msg");
+
+    async function transferFromAdmin(targetId, amount, txType = "transfer") {
+      const adminRef = doc(db, "users", "admin_01");
+      const targetRef = doc(db, "users", targetId);
+
+      await runTransaction(db, async (transaction) => {
+        const adminDoc = await transaction.get(adminRef);
+        if (!adminDoc.exists()) throw new Error("حساب admin_01 غير موجود.");
+
+        const currentAdminTokens = Number(adminDoc.data().tokens || 0);
+        if (currentAdminTokens < amount) throw new Error("رصيد المدير غير كافٍ.");
+
+        const targetDoc = await transaction.get(targetRef);
+        transaction.update(adminRef, { tokens: increment(-amount) });
+
+        if (targetDoc.exists()) {
+          transaction.update(targetRef, { tokens: increment(amount) });
+        } else {
+          transaction.set(targetRef, {
+            name: targetId,
+            role: "user",
+            isBanned: false,
+            tokens: amount,
+            createdAt: serverTimestamp()
+          });
+        }
+      });
+
+      const txLogRef = doc(collection(db, "transactions"));
+      await setDoc(txLogRef, {
+        from: "admin_01",
+        to: targetId,
+        amount,
+        type: txType,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    sendBtn.addEventListener("click", async () => {
+      const targetId = document.getElementById("target-id").value.trim();
+      const txType = document.getElementById("tx-type").value;
+      const amount = Number(document.getElementById("amount").value);
+
+      if (!targetId || targetId === "admin_01") {
+        return showBox(txMsg, "اكتب معرّف مستخدم صحيح (غير admin_01).", false);
+      }
+      if (!amount || amount <= 0) {
+        return showBox(txMsg, "أدخل عدداً أكبر من صفر.", false);
+      }
+
+      sendBtn.disabled = true;
+      showBox(txMsg, "جاري التنفيذ...", true);
+
+      try {
+        await transferFromAdmin(targetId, amount, txType);
+        const label = txType === "gift" ? "إهداء" : "تحويل";
+        showBox(txMsg, `تم ${label} ${amount.toLocaleString("en-US")} توكنز إلى ${targetId} بنجاح.`, true);
+        document.getElementById("amount").value = "";
+      } catch (err) {
+        showBox(txMsg, "فشل: " + err.message, false);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    // إنشاء وكالة جديدة
+    const createAgencyBtn = document.getElementById("create-agency-btn");
+    const agencyMsg = document.getElementById("agency-msg");
+
+    createAgencyBtn.addEventListener("click", async () => {
+      const agencyId = document.getElementById("agency-id").value.trim();
+      const agencyName = document.getElementById("agency-name").value.trim();
+      const ownerId = document.getElementById("agency-owner").value.trim();
+      const initialTokens = Number(document.getElementById("agency-tokens").value || 0);
+
+      if (!agencyId || !agencyName) {
+        return showBox(agencyMsg, "يرجى إدخال معرّف الوكالة واسمها.", false);
+      }
+      if (initialTokens < 0) {
+        return showBox(agencyMsg, "الرصيد الافتتاحي لا يمكن أن يكون سالباً.", false);
+      }
+
+      createAgencyBtn.disabled = true;
+      showBox(agencyMsg, "جاري إنشاء الوكالة...", true);
+
+      try {
+        const adminRef = doc(db, "users", "admin_01");
+        const agencyRef = doc(db, "agencies", agencyId);
+
+        await runTransaction(db, async (transaction) => {
+          const adminDoc = await transaction.get(adminRef);
+          if (!adminDoc.exists()) throw new Error("حساب admin_01 غير موجود.");
+
+          const adminBalance = Number(adminDoc.data().tokens || 0);
+          if (initialTokens > adminBalance) throw new Error("رصيد المدير أقل من الرصيد الافتتاحي للوكالة.");
+
+          if (initialTokens > 0) {
+            transaction.update(adminRef, { tokens: increment(-initialTokens) });
+          }
+
+          transaction.set(agencyRef, {
+            name: agencyName,
+            ownerId: ownerId || null,
+            tokens: initialTokens,
+            isActive: true,
+            createdAt: serverTimestamp()
+          });
+        });
+
+        if (ownerId && ownerId !== "admin_01") {
+          const ownerRef = doc(db, "users", ownerId);
+          await setDoc(ownerRef, {
+            name: ownerId,
+            role: "agency",
+            agencyId,
+            isBanned: false
+          }, { merge: true });
+        }
+
+        showBox(agencyMsg, `تم إنشاء وكالة "${agencyName}" بنجاح.`, true);
+        document.getElementById("agency-id").value = "";
+        document.getElementById("agency-name").value = "";
+        document.getElementById("agency-owner").value = "";
+        document.getElementById("agency-tokens").value = "0";
+      } catch (err) {
+        showBox(agencyMsg, "فشل إنشاء الوكالة: " + err.message, false);
+      } finally {
+        createAgencyBtn.disabled = false;
+      }
+    });
+
+    // أحداث الأزرار داخل قائمة المستخدمين (حظر / ترقية / هدية فورية)
+    usersListEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const userId = btn.dataset.id;
+
+      try {
+        if (action === "ban") {
+          const currentlyBanned = btn.dataset.banned === "true";
+          await updateDoc(doc(db, "users", userId), { isBanned: !currentlyBanned });
+        } else if (action === "gift") {
+          await transferFromAdmin(userId, 10000, "gift");
+        }
+      } catch (err) {
+        alert("حدث خطأ: " + err.message);
+      }
+    });
+
+    usersListEl.addEventListener("change", async (e) => {
+      const sel = e.target.closest("select.role-select");
+      if (!sel) return;
+
+      const userId = sel.dataset.id;
+      const newRole = sel.value;
+
+      try {
+        await updateDoc(doc(db, "users", userId), { role: newRole });
+      } catch (err) {
+        alert("تعذر تغيير الرتبة: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
+1:12 PM 12/17/20261:12 PM 12/17/20261:12 PM 12/17/20261:12 PM 12/17/20261:12 PM 12/17/2026
